@@ -20,6 +20,7 @@ export default function AdminActivitiesPage() {
   const [preview, setPreview] = useState(null);
   const [sortKey, setSortKey] = useState("date");
   const [sortDir, setSortDir] = useState("desc");
+  const [deletingPhotos, setDeletingPhotos] = useState(false);
 
   const categories = store.getActivityCategories();
 
@@ -28,7 +29,52 @@ export default function AdminActivitiesPage() {
     setMembers(store.getMembers());
   }
 
-  useEffect(refresh, []);
+  useEffect(() => {
+    let cancelled = false;
+    refresh();
+    (async () => {
+      // Tarik ulang dari Google Sheets supaya Admin memvalidasi data
+      // terbaru (aktivitas baru dari member, validasi dari Admin lain).
+      await store.syncAllFromSheets();
+      if (!cancelled) refresh();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleDeleteOldPhotos() {
+    setDeletingPhotos(true);
+    try {
+      const { configured, count } = await store.countOldActivityPhotos();
+      if (!configured) {
+        alert("Google Sheets belum dikonfigurasi — tidak ada foto di server yang bisa dihapus.");
+        return;
+      }
+      if (count === 0) {
+        alert("Tidak ada foto aktivitas yang berusia di atas 2 bulan.");
+        return;
+      }
+      if (
+        !confirm(
+          `Hapus ${count} foto aktivitas yang berusia di atas 2 bulan?\n\nHanya FOTO-nya yang dihapus — data aktivitas (poin, status validasi, catatan) tetap ada. Foto dipindahkan ke Sampah Google Drive dan terhapus permanen otomatis setelah 30 hari.`
+        )
+      ) {
+        return;
+      }
+      const result = await store.deleteOldActivityPhotos();
+      const problems = result.failed + result.skipped;
+      alert(
+        `${result.deleted} foto berhasil dihapus.` +
+          (problems > 0 ? `\n${problems} foto tidak bisa dihapus (gagal atau berada di luar folder aplikasi).` : "")
+      );
+    } catch (err) {
+      alert(`Penghapusan foto gagal: ${err.message || err}`);
+    } finally {
+      setDeletingPhotos(false);
+      refresh();
+    }
+  }
 
   function handleSort(key) {
     if (sortKey === key) {
@@ -105,7 +151,14 @@ export default function AdminActivitiesPage() {
     <div>
       <div className="flex items-start justify-between gap-4 flex-wrap mb-1">
         <h1 className="font-display italic text-2xl sm:text-3xl text-ink">Ringkasan Aktivitas</h1>
-        <div className="flex gap-2 shrink-0">
+        <div className="flex gap-2 shrink-0 flex-wrap">
+          <button
+            onClick={handleDeleteOldPhotos}
+            disabled={deletingPhotos}
+            className="border border-rust/40 text-rust text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-rust/10 transition-colors disabled:opacity-50"
+          >
+            {deletingPhotos ? "Menghapus foto…" : "🗑 Hapus Foto > 2 Bulan"}
+          </button>
           <button
             onClick={() => exportActivitiesToExcel(filtered)}
             className="bg-ink text-paper text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-ink-light transition-colors"

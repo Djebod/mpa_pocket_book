@@ -24,7 +24,19 @@ export default function AdminMemberActivityDetailPage() {
     setSummary(store.getMemberPointsSummary(memberId));
   }
 
-  useEffect(refresh, [memberId]);
+  useEffect(() => {
+    let cancelled = false;
+    refresh();
+    (async () => {
+      // Tarik ulang dari Google Sheets supaya Admin memvalidasi data terbaru.
+      await store.syncAllFromSheets();
+      if (!cancelled) refresh();
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memberId]);
 
   function handleValidate(act) {
     store.validateActivity(act.id, session?.name);
