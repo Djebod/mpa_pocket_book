@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { readSheet, updateRecordsById, isSheetsConfigured } from "@/lib/google/sheetsClient";
-import { extractDriveFileId, trashDriveFile, isDriveConfigured } from "@/lib/google/driveClient";
+import { extractDriveFileId, deleteDriveFile, isDriveConfigured } from "@/lib/google/driveClient";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -50,8 +50,9 @@ export async function GET() {
 
 /**
  * Menghapus foto aktivitas berumur > 2 bulan: file di Google Drive
- * dipindahkan ke Sampah, lalu kolom photoUrl di Sheet dikosongkan. Data
- * aktivitasnya sendiri (poin, status validasi, catatan) TIDAK dihapus.
+ * dihapus PERMANEN (tidak lewat Sampah), lalu kolom photoUrl di Sheet
+ * dikosongkan. Data aktivitasnya sendiri (poin, status validasi,
+ * catatan) TIDAK dihapus.
  *
  * Daftar foto ditentukan server dari isi Sheet — klien tidak mengirim ID
  * file apa pun. Kalau fotonya banyak, satu permintaan mungkin belum
@@ -86,7 +87,7 @@ export async function POST() {
             return;
           }
           try {
-            const result = await trashDriveFile(photo.fileId);
+            const result = await deleteDriveFile(photo.fileId);
             if (result === "outside") skipped += 1;
             else cleared.push(photo.id);
           } catch (err) {

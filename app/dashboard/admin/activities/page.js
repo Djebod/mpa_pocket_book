@@ -57,7 +57,7 @@ export default function AdminActivitiesPage() {
       }
       if (
         !confirm(
-          `Hapus ${count} foto aktivitas yang berusia di atas 2 bulan?\n\nHanya FOTO-nya yang dihapus — data aktivitas (poin, status validasi, catatan) tetap ada. Foto dipindahkan ke Sampah Google Drive dan terhapus permanen otomatis setelah 30 hari.`
+          `Hapus ${count} foto aktivitas yang berusia di atas 2 bulan?\n\nHanya FOTO-nya yang dihapus — data aktivitas (poin, status validasi, catatan) tetap ada.\n\nFoto dihapus PERMANEN dari Google Drive (tidak masuk Sampah) dan TIDAK BISA dikembalikan.`
         )
       ) {
         return;
