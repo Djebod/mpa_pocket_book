@@ -148,14 +148,22 @@ export default function AdminMemberActivityDetailPage() {
                   {act.note && <p className="text-sm text-charcoal/80">{act.note}</p>}
                 </div>
                 <div className="flex flex-col items-end gap-2 shrink-0">
-                  {act.validated ? (
+                  {act.validated || act.invalid ? (
                     <button onClick={() => handleUnvalidate(act)} className="text-xs font-semibold text-ink/50 hover:text-ink">
                       Batalkan
                     </button>
                   ) : (
-                    <button onClick={() => handleValidate(act)} className="text-xs font-semibold text-sage hover:text-sage/80">
-                      Valid
-                    </button>
+                    <>
+                      <button onClick={() => handleValidate(act)} className="text-xs font-semibold text-sage hover:text-sage/80">
+                        Valid
+                      </button>
+                      <button
+                        onClick={() => store.markActivityInvalid(act.id, session?.name)}
+                        className="text-xs font-semibold text-rust hover:text-rust/80"
+                      >
+                        Tidak Valid
+                      </button>
+                    </>
                   )}
                   <button
                     onClick={() => handleDelete(act)}
