@@ -5,16 +5,14 @@ import Link from "next/link";
 import * as store from "@/lib/store";
 import { useAuth } from "@/app/providers";
 import ClaimCard from "@/components/ClaimCard";
+import ClaimPrintReport from "@/components/ClaimPrintReport";
 import {
   CLAIM_CURRENCIES,
   CLAIM_STATUSES,
   CLAIM_TYPES,
-  CLAIM_WARN_DAYS,
   claimAgeDays,
   currentEntry,
-  formatClaimAmount,
   formatDateID,
-  getStatusConfig,
   isClaimOpen,
   parseClaimAmount,
   sortHistory,
@@ -320,70 +318,17 @@ export default function AdminTracingKlaimPage() {
           aside, header { display: none !important; }
           main { padding: 0 !important; max-width: 100% !important; }
           .no-print { display: none !important; }
-          .print-only { display: block; }
-          .print-only tr { break-inside: avoid; }
+          .print-only { display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
       `}</style>
 
-      <div className="print-only text-black">
-        <h1 className="text-lg font-bold mb-0.5">Laporan Tracing Klaim</h1>
-        <p className="text-[10px] mb-3">
-          Dicetak {formatDateID(today)} · {visible.length} klaim ·{" "}
-          {showClosed ? "termasuk yang sudah ada keputusan" : "hanya klaim yang masih berjalan"}
-          {search.trim() ? ` · pencarian: "${search.trim()}"` : ""} · umur dihitung dalam hari kerja sejak tanggal submit
-        </p>
-        <table className="w-full border-collapse text-[9px] leading-snug">
-          <thead>
-            <tr className="text-left">
-              {["No", "Pasien / Nasabah", "Agen", "No. Polis", "Produk", "No. Referensi", "Tgl Submit", "Jumlah Klaim", "Status Saat Ini", "Umur"].map(
-                (h) => (
-                  <th key={h} className="border border-black/40 bg-black/5 px-1.5 py-1 font-semibold">
-                    {h}
-                  </th>
-                )
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((claim, i) => {
-              const last = currentEntry(claim);
-              const age = claimAgeDays(claim, today);
-              const cell = "border border-black/40 px-1.5 py-1 align-top";
-              return (
-                <tr key={claim.id}>
-                  <td className={cell}>{i + 1}</td>
-                  <td className={cell}>
-                    <span className="font-semibold">{claim.namaPasien}</span>
-                    <br />
-                    {claim.jenis}
-                  </td>
-                  <td className={cell}>{nameOf(claim.memberId, claim.memberName)}</td>
-                  <td className={cell}>{claim.noPolis || "—"}</td>
-                  <td className={cell}>{claim.produk || "—"}</td>
-                  <td className={cell}>{claim.noReferensi || "—"}</td>
-                  <td className={`${cell} whitespace-nowrap`}>{formatDateID(claim.tglSubmit)}</td>
-                  <td className={`${cell} whitespace-nowrap text-right`}>
-                    {formatClaimAmount(claim.mataUang || "IDR", claim.jumlahKlaim)}
-                  </td>
-                  <td className={cell}>
-                    {last ? getStatusConfig(last.status).label : "—"}
-                    {last && (
-                      <>
-                        <br />
-                        sejak {formatDateID(last.date)}
-                        {last.note ? ` — ${last.note}` : ""}
-                      </>
-                    )}
-                  </td>
-                  <td className={`${cell} whitespace-nowrap text-right ${isClaimOpen(claim) && age >= CLAIM_WARN_DAYS ? "font-bold" : ""}`}>
-                    {age} hari
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ClaimPrintReport
+        claims={visible}
+        today={today}
+        agentNameOf={(c) => nameOf(c.memberId, c.memberName)}
+        showClosed={showClosed}
+        search={search.trim()}
+      />
 
       <div className="flex items-start justify-between gap-4 flex-wrap mb-1 no-print">
         <h1 className="font-display italic text-2xl sm:text-3xl text-ink">Kelola Tracing Klaim</h1>
