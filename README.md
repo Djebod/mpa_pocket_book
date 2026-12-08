@@ -67,6 +67,19 @@ laporan aktivitas — lengkap dengan export ke Excel.
   kategori. Ada pencarian (berdasarkan Nama File) di halaman **Kelola
   After Sales & Claim** (Admin) maupun halaman **After Sales & Claim**
   (member).
+- **Tracing Klaim** — pelacakan klaim / komplain yang disubmit ke Manulife.
+  **Admin yang menginput** (Menu Administratif → Kelola Tracing Klaim) dan
+  men-tag klaim ke member (agen) asalnya. Tiap ada perkembangan, Admin
+  mengisi **Update Status** + tanggalnya, sehingga terbentuk riwayat
+  tahapan per klaim. Halaman **Tracing Klaim** (semua member) menampilkan
+  statistiknya: klaim aktif, berapa yang menunggu Manulife, berapa yang
+  sudah ≥ 20 hari kerja, klaim tertahan di tahap mana, rata-rata & terlama
+  hari kerja per tahap, pembagian waktu tunggu Manulife vs Nasabah/Agen,
+  dan rekap per agen. Member hanya melihat klaim miliknya + bawahannya;
+  Admin melihat semua. Hari kerja = Senin–Jumat (libur nasional tidak
+  dihitung). Daftar tahapan, jenis, dan ambang hari ada di
+  `lib/claimTracking.js`. Data disimpan di tab Sheet `ClaimTracking`
+  (dibuat otomatis saat pertama dipakai).
 - **Tutorial Digital** — daftar tutorial (dikelola Admin): judul + link
   Google Drive, klik untuk membuka. Ada pencarian + urut A-Z.
 - **Recruit** — halaman tunggal (dikelola Admin): panduan proses recruit

@@ -20,6 +20,7 @@ const MEMBER_TABS = [
   { href: "/dashboard/promo", label: "Promo & Kontes" },
   { href: "/dashboard/recruit", label: "Recruit" },
   { href: "/dashboard/after-sales-claim", label: "After Sales & Claim" },
+  { href: "/dashboard/tracing-klaim", label: "Tracing Klaim" },
   { href: "/dashboard/tutorials", label: "Tutorial Digital" },
 ];
 
