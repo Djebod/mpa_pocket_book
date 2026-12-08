@@ -4,10 +4,13 @@ import {
   CLAIM_LIMIT_DAYS,
   CLAIM_PARTIES,
   CLAIM_WARN_DAYS,
+  claimActivityLog,
   claimAgeDays,
   claimSegments,
+  describeLogEntry,
   formatClaimAmount,
   formatDateID,
+  formatDateTimeID,
 } from "@/lib/claimTracking";
 
 // Warna pil status. Ditulis lengkap di sini (bukan di lib/) supaya ikut
@@ -58,6 +61,7 @@ function Detail({ label, value }) {
  */
 export default function ClaimCard({ claim, today, agentName, open, onToggle, onRemoveEntry, children }) {
   const segments = claimSegments(claim, today);
+  const activity = claimActivityLog(claim);
   const last = segments[segments.length - 1];
   const age = claimAgeDays(claim, today);
   const isOpen = !last || !last.config.final;
@@ -162,6 +166,33 @@ export default function ClaimCard({ claim, today, agentName, open, onToggle, onR
                 </div>
               </li>
             ))}
+          </ol>
+
+          <p className="font-mono text-[10px] uppercase tracking-wide text-ink/45 mt-5 mb-2">
+            Jejak Aktivitas ({activity.length})
+          </p>
+          <ol className="rounded-md border border-ink/10 bg-paper divide-y divide-ink/10">
+            {activity.map((entry, i) => {
+              const { title, lines } = describeLogEntry(entry);
+              const when = formatDateTimeID(entry.at);
+              return (
+                <li key={`${entry.at}-${entry.action}-${i}`} className="px-3 py-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <p className="text-xs font-semibold text-ink">
+                      <span className="font-mono text-ink/40 mr-1.5">{i + 1}.</span>
+                      {title}
+                    </p>
+                    <p className="font-mono text-[11px] text-ink/50">{when || "waktu tidak tercatat"}</p>
+                  </div>
+                  {lines.map((line, j) => (
+                    <p key={j} className="text-xs text-charcoal/80 mt-0.5 break-words whitespace-pre-line">
+                      {line}
+                    </p>
+                  ))}
+                  <p className="text-[11px] text-ink/40 mt-0.5">oleh {entry.by || "—"}</p>
+                </li>
+              );
+            })}
           </ol>
 
           {children && <div className="mt-5 pt-4 border-t border-ink/10">{children}</div>}

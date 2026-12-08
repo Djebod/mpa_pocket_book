@@ -170,7 +170,7 @@ export default function AdminTracingKlaimPage() {
         const nextHistory = history.length
           ? [{ ...history[0], date: form.tglSubmit }, ...history.slice(1)]
           : [{ status: "diajukan", date: form.tglSubmit, note: "", by: session?.name || "", at: new Date().toISOString() }];
-        await store.updateClaim(editingId, { ...payload, history: nextHistory });
+        await store.updateClaim(editingId, { ...payload, history: nextHistory }, { by: session?.name || "" });
       } else {
         const created = await store.addClaim(payload, { initialStatus: form.initialStatus, by: session?.name || "" });
         setOpenId(created.id);
@@ -265,7 +265,7 @@ export default function AdminTracingKlaimPage() {
     setSaving(true);
     setStatusError("");
     try {
-      await store.removeClaimStatus(claim.id, index);
+      await store.removeClaimStatus(claim.id, index, { by: session?.name || "" });
       refresh();
     } catch (err) {
       setStatusError(err.message || "Gagal menghapus. Coba lagi.");
