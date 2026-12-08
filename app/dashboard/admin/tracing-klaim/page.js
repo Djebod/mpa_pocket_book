@@ -9,14 +9,18 @@ import {
   CLAIM_CURRENCIES,
   CLAIM_STATUSES,
   CLAIM_TYPES,
+  CLAIM_WARN_DAYS,
   claimAgeDays,
   currentEntry,
+  formatClaimAmount,
   formatDateID,
+  getStatusConfig,
   isClaimOpen,
   parseClaimAmount,
   sortHistory,
   todayISO,
 } from "@/lib/claimTracking";
+import { exportClaimsToExcel } from "@/lib/exportExcel";
 
 const INPUT_CLASS =
   "w-full rounded-md border border-ink/20 bg-paper px-3.5 py-2.5 text-sm focus:border-brass focus:outline-none";
@@ -294,9 +298,94 @@ export default function AdminTracingKlaimPage() {
 
   const closedCount = claims.filter((c) => !isClaimOpen(c)).length;
 
+  // Ekspor selalu mengikuti daftar yang sedang tampil (pencarian + centang).
+  function handleExportExcel() {
+    exportClaimsToExcel(visible, { agentNameOf: (c) => nameOf(c.memberId, c.memberName), today });
+  }
+
+  function handleExportPdf() {
+    // Judul dokumen = nama file bawaan saat "Simpan sebagai PDF".
+    const previousTitle = document.title;
+    document.title = `tracing-klaim-${today}`;
+    window.addEventListener("afterprint", () => (document.title = previousTitle), { once: true });
+    window.print();
+  }
+
   return (
     <div>
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-1">
+      <style>{`
+        .print-only { display: none; }
+        @media print {
+          @page { size: A4 landscape; margin: 10mm; }
+          aside, header { display: none !important; }
+          main { padding: 0 !important; max-width: 100% !important; }
+          .no-print { display: none !important; }
+          .print-only { display: block; }
+          .print-only tr { break-inside: avoid; }
+        }
+      `}</style>
+
+      <div className="print-only text-black">
+        <h1 className="text-lg font-bold mb-0.5">Laporan Tracing Klaim</h1>
+        <p className="text-[10px] mb-3">
+          Dicetak {formatDateID(today)} · {visible.length} klaim ·{" "}
+          {showClosed ? "termasuk yang sudah ada keputusan" : "hanya klaim yang masih berjalan"}
+          {search.trim() ? ` · pencarian: "${search.trim()}"` : ""} · umur dihitung dalam hari kerja sejak tanggal submit
+        </p>
+        <table className="w-full border-collapse text-[9px] leading-snug">
+          <thead>
+            <tr className="text-left">
+              {["No", "Pasien / Nasabah", "Agen", "No. Polis", "Produk", "No. Referensi", "Tgl Submit", "Jumlah Klaim", "Status Saat Ini", "Umur"].map(
+                (h) => (
+                  <th key={h} className="border border-black/40 bg-black/5 px-1.5 py-1 font-semibold">
+                    {h}
+                  </th>
+                )
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((claim, i) => {
+              const last = currentEntry(claim);
+              const age = claimAgeDays(claim, today);
+              const cell = "border border-black/40 px-1.5 py-1 align-top";
+              return (
+                <tr key={claim.id}>
+                  <td className={cell}>{i + 1}</td>
+                  <td className={cell}>
+                    <span className="font-semibold">{claim.namaPasien}</span>
+                    <br />
+                    {claim.jenis}
+                  </td>
+                  <td className={cell}>{nameOf(claim.memberId, claim.memberName)}</td>
+                  <td className={cell}>{claim.noPolis || "—"}</td>
+                  <td className={cell}>{claim.produk || "—"}</td>
+                  <td className={cell}>{claim.noReferensi || "—"}</td>
+                  <td className={`${cell} whitespace-nowrap`}>{formatDateID(claim.tglSubmit)}</td>
+                  <td className={`${cell} whitespace-nowrap text-right`}>
+                    {formatClaimAmount(claim.mataUang || "IDR", claim.jumlahKlaim)}
+                  </td>
+                  <td className={cell}>
+                    {last ? getStatusConfig(last.status).label : "—"}
+                    {last && (
+                      <>
+                        <br />
+                        sejak {formatDateID(last.date)}
+                        {last.note ? ` — ${last.note}` : ""}
+                      </>
+                    )}
+                  </td>
+                  <td className={`${cell} whitespace-nowrap text-right ${isClaimOpen(claim) && age >= CLAIM_WARN_DAYS ? "font-bold" : ""}`}>
+                    {age} hari
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-1 no-print">
         <h1 className="font-display italic text-2xl sm:text-3xl text-ink">Kelola Tracing Klaim</h1>
         <div className="flex gap-2 shrink-0">
           <Link
@@ -314,7 +403,7 @@ export default function AdminTracingKlaimPage() {
           </button>
         </div>
       </div>
-      <p className="text-sm text-ink/60 mb-8">
+      <p className="text-sm text-ink/60 mb-8 no-print">
         Catat klaim yang disubmit ke Manulife dan tag ke agen asalnya. Setiap kali ada perkembangan, buka klaimnya
         lalu isi Update Status beserta tanggalnya, supaya lamanya tiap tahap ikut terhitung.
       </p>
@@ -322,7 +411,7 @@ export default function AdminTracingKlaimPage() {
       <form
         id="claim-form"
         onSubmit={handleSubmit}
-        className="bg-card border border-ink/10 rounded-lg shadow-stamp px-4 sm:px-6 py-5 sm:py-6 mb-10 perforated"
+        className="bg-card border border-ink/10 rounded-lg shadow-stamp px-4 sm:px-6 py-5 sm:py-6 mb-10 perforated no-print"
       >
         <h2 className="font-display text-lg text-ink mb-4">{editingId ? "Ubah Data Klaim" : "Tambah Klaim Baru"}</h2>
 
@@ -470,7 +559,7 @@ export default function AdminTracingKlaimPage() {
         )}
       </form>
 
-      <div className="flex flex-wrap items-center gap-3 mb-5">
+      <div className="flex flex-wrap items-center gap-3 mb-5 no-print">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -486,10 +575,30 @@ export default function AdminTracingKlaimPage() {
           />
           Tampilkan yang sudah ada keputusan ({closedCount})
         </label>
+        <div className="flex gap-2 ml-auto">
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={visible.length === 0}
+            title="Unduh daftar yang sedang tampil sebagai file Excel"
+            className="bg-ink text-paper text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-ink-light transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Unduh Excel ({visible.length})
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPdf}
+            disabled={visible.length === 0}
+            title="Cetak / simpan daftar yang sedang tampil sebagai PDF"
+            className="bg-brass text-ink text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-brass-light transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Unduh PDF ({visible.length})
+          </button>
+        </div>
       </div>
 
       {visible.length === 0 ? (
-        <div className="bg-card border border-dashed border-ink/20 rounded-lg px-5 py-8 text-center text-sm text-ink/50">
+        <div className="bg-card border border-dashed border-ink/20 rounded-lg px-5 py-8 text-center text-sm text-ink/50 no-print">
           {syncing
             ? "Memuat data klaim…"
             : claims.length === 0
@@ -497,7 +606,7 @@ export default function AdminTracingKlaimPage() {
             : "Tidak ada klaim yang cocok."}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 no-print">
           {visible.map((claim) => {
             const last = currentEntry(claim);
             return (
