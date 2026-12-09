@@ -57,7 +57,7 @@ export default function ProductDetailPage() {
         {product.category}
         {product.subCategory ? ` · ${product.subCategory}` : ""}
       </p>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-6">{product.name}</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-6">{product.name}</h1>
 
       <div className="flex gap-1 border-b border-ink/15 mb-6 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
         {TABS.map((t) => (

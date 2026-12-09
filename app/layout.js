@@ -1,19 +1,11 @@
-import { Fraunces, Public_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Lexend, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "./providers";
 
-const fraunces = Fraunces({
+const lexend = Lexend({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
-const publicSans = Public_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-public-sans",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-lexend",
   display: "swap",
 });
 
@@ -38,7 +30,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className={`${fraunces.variable} ${publicSans.variable} ${plexMono.variable}`}>
+    <html lang="id" className={`${lexend.variable} ${plexMono.variable}`}>
       <body className="font-body min-h-screen">
         <AppProviders>{children}</AppProviders>
       </body>

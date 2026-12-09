@@ -18,7 +18,7 @@ const ADMIN_SECTIONS = [
 export default function AdminMenuPage() {
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Menu Administratif</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Menu Administratif</h1>
       <p className="text-sm text-ink/60 mb-8">Pilih menu yang ingin dikelola.</p>
 
       <div className="grid sm:grid-cols-2 gap-4">
@@ -28,7 +28,7 @@ export default function AdminMenuPage() {
             href={section.href}
             className="group bg-card border border-ink/10 rounded-lg px-5 py-5 shadow-stamp hover:border-brass transition-colors perforated"
           >
-            <h2 className="font-display text-xl text-ink mb-1.5 group-hover:italic">{section.label}</h2>
+            <h2 className="font-display text-xl text-ink mb-1.5 group-hover:text-brass">{section.label}</h2>
             <p className="text-sm text-charcoal/70">{section.desc}</p>
           </Link>
         ))}

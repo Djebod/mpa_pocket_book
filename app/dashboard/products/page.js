@@ -39,7 +39,7 @@ export default function ProductsPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Katalog Produk</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Katalog Produk</h1>
       <p className="text-sm text-ink/60 mb-6">
         {browsing
           ? "Pilih produk untuk melihat deskripsi lengkap dan file pendukungnya."
@@ -112,7 +112,7 @@ export default function ProductsPage() {
                     {p.category}
                     {p.subCategory ? ` · ${p.subCategory}` : ""}
                   </p>
-                  <h2 className="font-display text-xl text-ink mb-2 group-hover:italic">{p.name}</h2>
+                  <h2 className="font-display text-xl text-ink mb-2 group-hover:text-brass">{p.name}</h2>
                   <p className="text-xs text-ink/45">
                     {[
                       (p.materiTrainingManulife || p.materiTrainingMPA) && "Materi Training",

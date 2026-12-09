@@ -93,7 +93,7 @@ export default function LaporanAnalitikPage() {
 
       <div className="flex items-start justify-between gap-4 flex-wrap mb-1">
         <div>
-          <h1 className="font-display italic text-2xl sm:text-3xl text-ink">Laporan Analitik Pipeline</h1>
+          <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink">Laporan Analitik Pipeline</h1>
           <p className="text-sm text-ink/60 mt-1">
             {reportOwner}
             {s.periodStart && (

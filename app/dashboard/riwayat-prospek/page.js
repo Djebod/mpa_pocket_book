@@ -80,7 +80,7 @@ export default function RiwayatProspekPage() {
       `}</style>
 
       <div className="flex items-start justify-between gap-4 flex-wrap mb-1 no-print">
-        <h1 className="font-display italic text-2xl sm:text-3xl text-ink">Riwayat Calon Prospek</h1>
+        <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink">Riwayat Calon Prospek</h1>
         <button
           onClick={handlePrint}
           className="bg-ink text-paper text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-ink-light transition-colors shrink-0"

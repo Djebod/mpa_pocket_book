@@ -4,13 +4,8 @@
 
 html,
 body {
-  background-color: #ffffff;
+  background-color: #F5FAF7;
   color: #1E2723;
-}
-
-body {
-  background-image: radial-gradient(circle at 1px 1px, rgba(11, 74, 48, 0.045) 1px, transparent 0);
-  background-size: 18px 18px;
 }
 
 ::selection {
@@ -18,24 +13,9 @@ body {
   color: #ffffff;
 }
 
-/* Perforated / passbook divider */
+/* Dulu garis putus-putus ala buku tabungan; sekarang kartu polos. */
 .perforated {
   position: relative;
-}
-.perforated::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 1px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(11, 74, 48, 0.25) 0,
-    rgba(11, 74, 48, 0.25) 5px,
-    transparent 5px,
-    transparent 11px
-  );
 }
 
 /* Stamp mark used for logged activities */

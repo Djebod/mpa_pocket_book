@@ -36,7 +36,7 @@ export default function AfterSalesClaimPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">After Sales & Claim</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">After Sales & Claim</h1>
       <p className="text-sm text-ink/60 mb-6">Materi & panduan After Sales dan Claim Mulia Putri Agency.</p>
 
       <input

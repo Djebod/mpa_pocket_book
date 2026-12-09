@@ -61,7 +61,7 @@ export default function AdminDatabaseProspekPage() {
   return (
     <div>
       <div className="flex items-start justify-between gap-4 flex-wrap mb-1">
-        <h1 className="font-display italic text-2xl sm:text-3xl text-ink">Database Calon Prospek</h1>
+        <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink">Database Calon Prospek</h1>
         <button
           onClick={loadFreshData}
           disabled={syncing}

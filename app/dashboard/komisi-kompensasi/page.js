@@ -14,7 +14,7 @@ export default function KomisiKompensasiPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Komisi & Kompensasi</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Komisi & Kompensasi</h1>
       <p className="text-sm text-ink/60 mb-8">Informasi skema komisi dan kompensasi Mulia Putri Agency.</p>
 
       <div className="bg-card border border-ink/10 rounded-lg px-4 sm:px-6 py-5 sm:py-6 shadow-stamp perforated">

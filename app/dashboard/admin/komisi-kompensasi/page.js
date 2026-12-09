@@ -50,7 +50,7 @@ export default function AdminKomisiKompensasiPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Kelola Komisi & Kompensasi</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Kelola Komisi & Kompensasi</h1>
       <p className="text-sm text-ink/60 mb-8">
         Halaman ini akan ditampilkan ke seluruh member — isi deskripsi dan lampirkan file (PDF/foto) skema komisi
         & kompensasi, bisa lebih dari satu file.

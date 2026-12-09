@@ -107,7 +107,7 @@ export default function RekomendasiProdukPage() {
   return (
     <div className="max-w-[480px] mx-auto">
       <div className="mb-1">
-        <h1 className="font-display italic text-2xl sm:text-3xl text-ink">Rekomendasi Produk</h1>
+        <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink">Rekomendasi Produk</h1>
         <p className="text-sm text-ink/60 mt-1">
           Jawab beberapa pertanyaan tap-pilih untuk menemukan produk yang tepat untuk nasabah.
         </p>

@@ -109,7 +109,7 @@ export default function AdminAfterSalesClaimPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Kelola After Sales & Claim</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Kelola After Sales & Claim</h1>
       <p className="text-sm text-ink/60 mb-8">
         Pilih kategori (After Sales atau Claim), lalu tambahkan file — tiap file punya Nama File sendiri (bebas
         Anda tentukan) beserta upload-nya. Tampilan member akan otomatis terpisah berdasarkan kategori ini.

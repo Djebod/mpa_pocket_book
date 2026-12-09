@@ -259,7 +259,7 @@ export default function KalkulatorFinansialPage() {
         .print-only { display: none; }
       `}</style>
 
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Kalkulator Finansial</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Kalkulator Finansial</h1>
       <p className="text-sm text-ink/60 mb-6 no-print">
         Estimasi cepat 4 kebutuhan finansial nasabah — hitung otomatis saat Anda mengetik.
       </p>

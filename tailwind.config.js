@@ -19,8 +19,8 @@ module.exports = {
         rust: "#C0392B",
       },
       fontFamily: {
-        display: ["var(--font-fraunces)", "Georgia", "serif"],
-        body: ["var(--font-public-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-lexend)", "system-ui", "sans-serif"],
+        body: ["var(--font-lexend)", "system-ui", "sans-serif"],
         mono: ["var(--font-plex-mono)", "monospace"],
       },
       boxShadow: {

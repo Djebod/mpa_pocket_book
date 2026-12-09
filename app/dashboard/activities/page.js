@@ -249,7 +249,7 @@ export default function ActivitiesPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Aktivitas</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Aktivitas</h1>
       <p className="text-sm text-ink/60 mb-6">
         Catat aktivitas Anda untuk mendapatkan poin. Poin masuk sebagai <strong>Valid Point</strong> setelah
         diverifikasi Admin.

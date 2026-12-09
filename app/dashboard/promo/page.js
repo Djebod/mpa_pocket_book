@@ -22,7 +22,7 @@ export default function PromoPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Promo & Kontes</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Promo & Kontes</h1>
       <p className="text-sm text-ink/60 mb-6">Materi promo terbaru dari Mulia Putri Agency.</p>
 
       <div className="flex gap-2 mb-6">

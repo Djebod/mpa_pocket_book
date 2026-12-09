@@ -143,7 +143,7 @@ export default function AdminProductsPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Kelola Produk</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Kelola Produk</h1>
       <p className="text-sm text-ink/60 mb-8">
         Isi nama, kategori, sub kategori, lalu lengkapi Materi Training (Manulife Pusat & MPA), Tabel Premi,
         Resume (bisa lebih dari satu file), Tabel Medical, File Ketsus (link Google Drive), dan Video (link

@@ -331,7 +331,7 @@ export default function AdminTracingKlaimPage() {
       />
 
       <div className="flex items-start justify-between gap-4 flex-wrap mb-1 no-print">
-        <h1 className="font-display italic text-2xl sm:text-3xl text-ink">Kelola Tracing Klaim</h1>
+        <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink">Kelola Tracing Klaim</h1>
         <div className="flex gap-2 shrink-0">
           <Link
             href="/dashboard/tracing-klaim"

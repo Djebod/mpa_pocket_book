@@ -19,7 +19,7 @@ export default function TutorialsPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Tutorial Digital</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Tutorial Digital</h1>
       <p className="text-sm text-ink/60 mb-6">Kumpulan tutorial digital — klik untuk membuka di Google Drive.</p>
 
       <input

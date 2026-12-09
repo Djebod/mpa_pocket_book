@@ -117,7 +117,7 @@ export default function DatabaseProspekPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Database Calon Prospek</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Database Calon Prospek</h1>
       <p className="text-sm text-ink/60 mb-1">
         Kelola database Calon Nasabah / Calon Agen / Calon Agen & Nasabah milik Anda sendiri — data ini yang
         muncul saat memilih nama di halaman Catat Aktivitas.

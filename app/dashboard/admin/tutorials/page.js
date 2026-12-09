@@ -54,7 +54,7 @@ export default function AdminTutorialsPage() {
 
   return (
     <div>
-      <h1 className="font-display italic text-2xl sm:text-3xl text-ink mb-1">Kelola Tutorial Digital</h1>
+      <h1 className="font-display font-semibold text-2xl sm:text-3xl text-ink mb-1">Kelola Tutorial Digital</h1>
       <p className="text-sm text-ink/60 mb-8">
         Tambahkan judul tutorial dan link Google Drive-nya (copy-paste dari Drive Anda sendiri) — member akan
         diarahkan ke link itu saat mengklik.
