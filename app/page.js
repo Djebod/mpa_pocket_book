@@ -29,15 +29,11 @@ function GoogleLogo() {
 }
 
 export default function LoginPage() {
-  const { session, ready, login, loginWithGoogle } = useAuth();
+  const { session, ready, loginWithGoogle } = useAuth();
   const router = useRouter();
   const googleEnabled = isFirebaseConfigured();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [googleBusy, setGoogleBusy] = useState(false);
-  // Selama masa transisi, login password masih tersedia sebagai cadangan.
-  const [showPassword, setShowPassword] = useState(!googleEnabled);
 
   useEffect(() => {
     if (ready && session) router.replace("/dashboard");
@@ -56,21 +52,6 @@ export default function LoginPage() {
     } finally {
       setGoogleBusy(false);
     }
-  }
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-    if (!ready) {
-      setError("Sedang menyiapkan data terbaru, coba lagi sesaat lagi.");
-      return;
-    }
-    const result = login(email, password);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    router.replace("/dashboard");
   }
 
   return (
@@ -93,82 +74,25 @@ export default function LoginPage() {
         </div>
 
         <div className="bg-card border border-ink/10 rounded-lg shadow-stamp px-7 py-8 perforated">
-          {googleEnabled && (
-            <>
-              <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={!ready || googleBusy}
-                className="w-full flex items-center justify-center gap-3 bg-white border border-ink/20 text-charcoal font-semibold text-sm py-3 rounded-md hover:bg-paper transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-brass"
-              >
-                <GoogleLogo />
-                {!ready ? "Memuat data terbaru…" : googleBusy ? "Menghubungkan ke Google…" : "Masuk dengan Google"}
-              </button>
-              <p className="text-xs text-ink/55 text-center mt-3">
-                Gunakan akun Google yang emailnya sudah didaftarkan Admin.
-              </p>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={!ready || googleBusy || !googleEnabled}
+            className="w-full flex items-center justify-center gap-3 bg-white border border-ink/20 text-charcoal font-semibold text-sm py-3 rounded-md hover:bg-paper transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-brass"
+          >
+            <GoogleLogo />
+            {!ready ? "Memeriksa sesi login…" : googleBusy ? "Menyiapkan data…" : "Masuk dengan Google"}
+          </button>
+          <p className="text-xs text-ink/55 text-center mt-3">
+            {googleEnabled
+              ? "Gunakan akun Google yang emailnya sudah didaftarkan Admin."
+              : "Login Google belum dikonfigurasi di server ini. Hubungi Admin."}
+          </p>
 
           {error && (
             <p className="text-sm text-rust mt-4" role="alert">
               {error}
             </p>
-          )}
-
-          {googleEnabled && !showPassword && (
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setShowPassword(true);
-              }}
-              className="block mx-auto mt-5 text-xs text-ink/55 underline underline-offset-2 hover:text-ink"
-            >
-              Masuk dengan email &amp; kata sandi
-            </button>
-          )}
-
-          {showPassword && (
-            <form onSubmit={handleSubmit} className={googleEnabled ? "mt-6 pt-6 border-t border-ink/10" : ""}>
-              <div className="mb-5">
-                <label className="block text-sm font-semibold text-ink mb-1.5" htmlFor="email">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@muliaputri.com"
-                  className="w-full rounded-md border border-ink/20 bg-paper px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none focus-visible:outline-brass"
-                />
-              </div>
-
-              <div className="mb-6">
-                <label className="block text-sm font-semibold text-ink mb-1.5" htmlFor="password">
-                  Kata Sandi
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full rounded-md border border-ink/20 bg-paper px-3.5 py-2.5 text-sm text-charcoal focus:border-brass focus:outline-none focus-visible:outline-brass"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={!ready}
-                className="w-full bg-ink text-paper font-semibold text-sm py-2.5 rounded-md hover:bg-ink-light transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {ready ? "Masuk" : "Memuat data terbaru…"}
-              </button>
-            </form>
           )}
         </div>
       </div>

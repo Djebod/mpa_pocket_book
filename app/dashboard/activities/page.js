@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/app/providers";
 import * as store from "@/lib/store";
+import { authFetch } from "@/lib/firebase";
 import PhotoInput from "@/components/PhotoInput";
 import Stamp from "@/components/Stamp";
 import ValidationBadge from "@/components/ValidationBadge";
@@ -155,7 +156,7 @@ export default function ActivitiesPage() {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 12000);
-      const res = await fetch("/api/upload-photo", {
+      const res = await authFetch("/api/upload-photo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ dataUrl: value, filename: `aktivitas-${session.memberId}-${Date.now()}.jpg` }),

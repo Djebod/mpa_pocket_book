@@ -12,23 +12,18 @@ export function AppProviders({ children }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      // Tarik data terbaru dari Google Sheets (kalau sudah dikonfigurasi)
-      // ke localStorage dulu, sebelum halaman mana pun membaca data.
-      await store.syncAllFromSheets();
+      // Pulihkan login Google yang masih aktif (kalau ada), pastikan
+      // member-nya masih terdaftar, lalu tarik data terbaru dari Google
+      // Sheets ke localStorage sebelum halaman mana pun membaca data.
+      const restored = await store.restoreSession();
       if (cancelled) return;
-      setSession(store.getSession());
+      setSession(restored);
       setReady(true);
     })();
     return () => {
       cancelled = true;
     };
   }, []);
-
-  function login(email, password) {
-    const result = store.login(email, password);
-    if (result.ok) setSession(result.session);
-    return result;
-  }
 
   async function loginWithGoogle() {
     const result = await store.loginWithGoogle();
@@ -42,7 +37,7 @@ export function AppProviders({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, ready, login, loginWithGoogle, logout }}>
+    <AuthContext.Provider value={{ session, ready, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );

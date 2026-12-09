@@ -6,7 +6,7 @@ import * as store from "@/lib/store";
 import { isSuperAdminEmail } from "@/lib/admins";
 import { exportMembersToExcel } from "@/lib/exportExcel";
 
-const emptyForm = { name: "", email: "", phone: "", password: "", role: "member", directLeaderId: "" };
+const emptyForm = { name: "", email: "", phone: "", role: "member", directLeaderId: "" };
 
 export default function AdminMembersPage() {
   const { session } = useAuth();
@@ -82,8 +82,8 @@ export default function AdminMembersPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    if (!form.name.trim() || !form.email.trim() || (!editingId && !form.password.trim())) {
-      setError("Nama, email, dan password wajib diisi.");
+    if (!form.name.trim() || !form.email.trim()) {
+      setError("Nama dan email wajib diisi.");
       return;
     }
     const duplicate = store
@@ -94,8 +94,7 @@ export default function AdminMembersPage() {
       return;
     }
 
-    const payload = { ...form, email: form.email.trim() };
-    if (!payload.password) delete payload.password; // saat edit, kosong = biarkan password lama
+    const payload = { ...form, email: form.email.trim().toLowerCase() };
 
     setSaving(true);
     try {
@@ -117,7 +116,6 @@ export default function AdminMembersPage() {
       name: member.name,
       email: member.email,
       phone: member.phone || "",
-      password: "",
       role: store.getEffectiveRole(member),
       directLeaderId: member.directLeaderId || "",
     });
@@ -167,24 +165,15 @@ export default function AdminMembersPage() {
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="w-full rounded-md border border-ink/20 bg-paper px-3.5 py-2.5 text-sm focus:border-brass focus:outline-none"
             />
+            <p className="text-xs text-ink/45 mt-1">
+              Harus email akun Google milik member — dipakai untuk tombol &quot;Masuk dengan Google&quot;.
+            </p>
           </div>
           <div>
             <label className="block text-sm font-semibold text-ink mb-1.5">No. HP</label>
             <input
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full rounded-md border border-ink/20 bg-paper px-3.5 py-2.5 text-sm focus:border-brass focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-ink mb-1.5">
-              Password {editingId && <span className="font-normal text-ink/45">(kosongkan jika tidak diubah)</span>}
-            </label>
-            <input
-              type="password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder={editingId ? "••••••••" : ""}
               className="w-full rounded-md border border-ink/20 bg-paper px-3.5 py-2.5 text-sm focus:border-brass focus:outline-none"
             />
           </div>

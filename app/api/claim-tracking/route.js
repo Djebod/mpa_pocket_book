@@ -7,6 +7,7 @@ import {
   ensureSheetTab,
   isSheetsConfigured,
 } from "@/lib/google/sheetsClient";
+import { requireUser } from "@/lib/apiAuth";
 
 // Selalu dijalankan saat diminta (jangan di-cache saat build) — data klaim
 // harus selalu yang terbaru dari Sheets.
@@ -14,10 +15,12 @@ export const dynamic = "force-dynamic";
 
 const SHEET = "ClaimTracking";
 
-export async function GET() {
+export async function GET(request) {
   if (!isSheetsConfigured()) {
     return NextResponse.json({ configured: false, claims: [] });
   }
+  const { response: authResponse } = await requireUser(request);
+  if (authResponse) return authResponse;
   try {
     await ensureSheetTab(SHEET);
     const claims = await readSheet(SHEET);
@@ -36,6 +39,8 @@ export async function PATCH(request) {
   if (!isSheetsConfigured()) {
     return NextResponse.json({ configured: false, error: "Google Sheets belum dikonfigurasi." }, { status: 503 });
   }
+  const { response: authResponse } = await requireUser(request, { admin: true });
+  if (authResponse) return authResponse;
   try {
     const { action, id, claim, updates } = await request.json();
     await ensureSheetTab(SHEET);

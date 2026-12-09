@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireUser } from "@/lib/apiAuth";
 import { uploadPhotoToDrive, isDriveConfigured } from "@/lib/google/driveClient";
 
 export async function POST(request) {
@@ -8,6 +9,8 @@ export async function POST(request) {
       { status: 503 }
     );
   }
+  const { response: authResponse } = await requireUser(request);
+  if (authResponse) return authResponse;
   try {
     const { dataUrl, filename } = await request.json();
     if (!dataUrl) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { readSheet, updateRecordsById, isSheetsConfigured } from "@/lib/google/sheetsClient";
+import { requireUser } from "@/lib/apiAuth";
 import { extractDriveFileId, deleteDriveFile, isDriveConfigured } from "@/lib/google/driveClient";
 
 export const dynamic = "force-dynamic";
@@ -36,10 +37,12 @@ async function findOldPhotos() {
 }
 
 /** Menghitung berapa foto yang akan dihapus (dipakai untuk dialog konfirmasi). */
-export async function GET() {
+export async function GET(request) {
   if (!isSheetsConfigured()) {
     return NextResponse.json({ configured: false, count: 0 });
   }
+  const { response: authResponse } = await requireUser(request, { admin: true });
+  if (authResponse) return authResponse;
   try {
     const { photos, cutoff } = await findOldPhotos();
     return NextResponse.json({ configured: true, count: photos.length, cutoff: cutoff.toISOString() });
@@ -58,10 +61,12 @@ export async function GET() {
  * file apa pun. Kalau fotonya banyak, satu permintaan mungkin belum
  * menghabiskan semuanya: `remaining` > 0 berarti klien perlu memanggil lagi.
  */
-export async function POST() {
+export async function POST(request) {
   if (!isSheetsConfigured()) {
     return NextResponse.json({ configured: false, error: "Google Sheets belum dikonfigurasi." }, { status: 503 });
   }
+  const { response: authResponse } = await requireUser(request, { admin: true });
+  if (authResponse) return authResponse;
   try {
     const startedAt = Date.now();
     const { photos } = await findOldPhotos();
