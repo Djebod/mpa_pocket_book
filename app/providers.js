@@ -30,13 +30,19 @@ export function AppProviders({ children }) {
     return result;
   }
 
+  async function loginWithGoogle() {
+    const result = await store.loginWithGoogle();
+    if (result.ok) setSession(result.session);
+    return result;
+  }
+
   function logout() {
     store.logout();
     setSession(null);
   }
 
   return (
-    <AuthContext.Provider value={{ session, ready, login, logout }}>
+    <AuthContext.Provider value={{ session, ready, login, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );
