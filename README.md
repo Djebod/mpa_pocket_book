@@ -75,8 +75,8 @@ laporan aktivitas — lengkap dengan export ke Excel.
   statistiknya: klaim aktif, berapa yang menunggu Manulife, berapa yang
   sudah ≥ 20 hari kerja, klaim tertahan di tahap mana, rata-rata & terlama
   hari kerja per tahap, pembagian waktu tunggu Manulife vs Nasabah/Agen,
-  dan rekap per agen. Member hanya melihat klaim miliknya + bawahannya;
-  Admin melihat semua. Hari kerja = Senin–Jumat (libur nasional tidak
+  dan rekap per agen. Member hanya melihat klaim yang di-tag atas
+  namanya (disaring di server); Admin melihat semua. Hari kerja = Senin–Jumat (libur nasional tidak
   dihitung). Daftar tahapan, jenis, dan ambang hari ada di
   `lib/claimTracking.js`. Data disimpan di tab Sheet `ClaimTracking`
   (dibuat otomatis saat pertama dipakai).

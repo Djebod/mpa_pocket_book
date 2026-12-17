@@ -59,7 +59,7 @@ function Detail({ label, value }) {
  * `onRemoveEntry(index)` opsional — kalau diisi, tiap entri riwayat
  * selain yang pertama punya tombol hapus.
  */
-export default function ClaimCard({ claim, today, agentName, open, onToggle, onRemoveEntry, children }) {
+export default function ClaimCard({ claim, today, agentName, open, onToggle, onRemoveEntry, className = "bg-card", children }) {
   const segments = claimSegments(claim, today);
   const activity = claimActivityLog(claim);
   const last = segments[segments.length - 1];
@@ -72,7 +72,7 @@ export default function ClaimCard({ claim, today, agentName, open, onToggle, onR
   const subtitle = [claim.jenis, claim.produk, claim.noPolis && `Polis ${claim.noPolis}`].filter(Boolean).join(" · ");
 
   return (
-    <div className="bg-card border border-ink/10 rounded-lg shadow-stamp overflow-hidden">
+    <div className={`border border-ink/10 rounded-lg shadow-stamp overflow-hidden ${className}`}>
       <button onClick={onToggle} className="w-full text-left px-4 sm:px-5 py-4 flex gap-4 items-start">
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-ink leading-snug">{claim.namaPasien || "(tanpa nama)"}</p>

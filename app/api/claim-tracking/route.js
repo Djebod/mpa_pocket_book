@@ -19,11 +19,15 @@ export async function GET(request) {
   if (!isSheetsConfigured()) {
     return NextResponse.json({ configured: false, claims: [] });
   }
-  const { response: authResponse } = await requireUser(request);
+  const { user, response: authResponse } = await requireUser(request);
   if (authResponse) return authResponse;
   try {
     await ensureSheetTab(SHEET);
-    const claims = await readSheet(SHEET);
+    const all = await readSheet(SHEET);
+    // Member hanya menerima klaim yang di-tag atas namanya. Disaring di
+    // server supaya klaim orang lain tidak pernah sampai ke browsernya.
+    const claims =
+      user.role === "admin" ? all : all.filter((c) => user.id && String(c.memberId) === String(user.id));
     return NextResponse.json({ configured: true, claims });
   } catch (err) {
     return NextResponse.json({ configured: true, error: String(err.message || err) }, { status: 500 });

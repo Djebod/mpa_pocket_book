@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import * as store from "@/lib/store";
+import Paginated, { stripeClass } from "@/components/Paginated";
 import { isMemberActive, memberOptionLabel } from "@/lib/memberStatus";
 import { useAuth } from "@/app/providers";
 import ClaimCard from "@/components/ClaimCard";
@@ -556,81 +557,88 @@ export default function AdminTracingKlaimPage() {
             : "Tidak ada klaim yang cocok."}
         </div>
       ) : (
-        <div className="space-y-3 no-print">
-          {visible.map((claim) => {
-            const last = currentEntry(claim);
-            return (
-              <ClaimCard
-                key={claim.id}
-                claim={claim}
-                today={today}
-                agentName={nameOf(claim.memberId, claim.memberName)}
-                open={openId === claim.id}
-                onToggle={() => toggleOpen(claim)}
-                onRemoveEntry={saving ? undefined : (index) => handleRemoveEntry(claim, index)}
-              >
-                <form onSubmit={(e) => handleAddStatus(e, claim)}>
-                  <p className="text-sm font-semibold text-ink mb-3">Update Status</p>
-                  <div className="grid sm:grid-cols-2 gap-3 mb-3">
-                    <select
-                      value={statusForm.status}
-                      onChange={(e) => setStatusForm({ ...statusForm, status: e.target.value })}
-                      className={INPUT_CLASS}
-                      aria-label="Status baru"
+        <div className="no-print">
+          <Paginated items={visible} resetKey={`${search}|${showClosed}`} focusId={openId} label="klaim">
+            {(pageItems) => (
+              <div className="space-y-3">
+                {pageItems.map((claim, i) => {
+                  const last = currentEntry(claim);
+                  return (
+                    <ClaimCard
+                      key={claim.id}
+                      className={stripeClass(i)}
+                      claim={claim}
+                      today={today}
+                      agentName={nameOf(claim.memberId, claim.memberName)}
+                      open={openId === claim.id}
+                      onToggle={() => toggleOpen(claim)}
+                      onRemoveEntry={saving ? undefined : (index) => handleRemoveEntry(claim, index)}
                     >
-                      <option value="">Pilih status baru…</option>
-                      {CLAIM_STATUSES.filter((s) => s.key !== last?.status).map((s) => (
-                        <option key={s.key} value={s.key}>
-                          {s.label}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="date"
-                      value={statusForm.date}
-                      min={last?.date}
-                      max={today}
-                      onChange={(e) => setStatusForm({ ...statusForm, date: e.target.value })}
-                      className={INPUT_CLASS}
-                      aria-label="Tanggal perubahan status"
-                    />
-                  </div>
-                  <textarea
-                    value={statusForm.note}
-                    onChange={(e) => setStatusForm({ ...statusForm, note: e.target.value })}
-                    rows={2}
-                    placeholder="Keterangan, mis. kekurangan: surat rujukan dokter untuk pemeriksaan lab"
-                    className={`${INPUT_CLASS} mb-3`}
-                  />
-                  {statusError && <p className="text-sm text-rust mb-3">{statusError}</p>}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <button
-                      type="submit"
-                      disabled={saving}
-                      className="bg-ink text-paper font-semibold text-sm px-5 py-2.5 rounded-md hover:bg-ink-light transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      {saving ? "Menyimpan…" : "Simpan Status"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(claim)}
-                      className="text-xs font-semibold text-ink/60 hover:text-brass"
-                    >
-                      Ubah data klaim
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(claim)}
-                      disabled={saving}
-                      className="text-xs font-semibold text-rust/70 hover:text-rust"
-                    >
-                      Hapus klaim
-                    </button>
-                  </div>
-                </form>
-              </ClaimCard>
-            );
-          })}
+                      <form onSubmit={(e) => handleAddStatus(e, claim)}>
+                        <p className="text-sm font-semibold text-ink mb-3">Update Status</p>
+                        <div className="grid sm:grid-cols-2 gap-3 mb-3">
+                          <select
+                            value={statusForm.status}
+                            onChange={(e) => setStatusForm({ ...statusForm, status: e.target.value })}
+                            className={INPUT_CLASS}
+                            aria-label="Status baru"
+                          >
+                            <option value="">Pilih status baru…</option>
+                            {CLAIM_STATUSES.filter((s) => s.key !== last?.status).map((s) => (
+                              <option key={s.key} value={s.key}>
+                                {s.label}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="date"
+                            value={statusForm.date}
+                            min={last?.date}
+                            max={today}
+                            onChange={(e) => setStatusForm({ ...statusForm, date: e.target.value })}
+                            className={INPUT_CLASS}
+                            aria-label="Tanggal perubahan status"
+                          />
+                        </div>
+                        <textarea
+                          value={statusForm.note}
+                          onChange={(e) => setStatusForm({ ...statusForm, note: e.target.value })}
+                          rows={2}
+                          placeholder="Keterangan, mis. kekurangan: surat rujukan dokter untuk pemeriksaan lab"
+                          className={`${INPUT_CLASS} mb-3`}
+                        />
+                        {statusError && <p className="text-sm text-rust mb-3">{statusError}</p>}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                          <button
+                            type="submit"
+                            disabled={saving}
+                            className="bg-ink text-paper font-semibold text-sm px-5 py-2.5 rounded-md hover:bg-ink-light transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                          >
+                            {saving ? "Menyimpan…" : "Simpan Status"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(claim)}
+                            className="text-xs font-semibold text-ink/60 hover:text-brass"
+                          >
+                            Ubah data klaim
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(claim)}
+                            disabled={saving}
+                            className="text-xs font-semibold text-rust/70 hover:text-rust"
+                          >
+                            Hapus klaim
+                          </button>
+                        </div>
+                      </form>
+                    </ClaimCard>
+                  );
+                })}
+              </div>
+            )}
+          </Paginated>
         </div>
       )}
     </div>

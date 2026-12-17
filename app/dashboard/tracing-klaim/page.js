@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import * as store from "@/lib/store";
+import Paginated, { stripeClass } from "@/components/Paginated";
 import { useAuth } from "@/app/providers";
 import ClaimCard from "@/components/ClaimCard";
 import ClaimStats from "@/components/ClaimStats";
@@ -121,7 +122,7 @@ export default function TracingKlaimPage() {
       <p className="text-sm text-ink/60 mb-6">
         {isAdmin
           ? "Status seluruh klaim agency per "
-          : "Status klaim nasabah Anda dan tim Anda per "}
+          : "Status klaim yang di-tag atas nama Anda per "}
         {formatDateID(today)}. Hari kerja dihitung Senin–Jumat sejak tanggal submit.
       </p>
 
@@ -180,18 +181,23 @@ export default function TracingKlaimPage() {
               Tidak ada klaim yang cocok dengan filter ini.
             </div>
           ) : (
-            <div className="space-y-3">
-              {visible.map((claim) => (
-                <ClaimCard
-                  key={claim.id}
-                  claim={claim}
-                  today={today}
-                  agentName={nameOf(claim.memberId, claim.memberName)}
-                  open={openId === claim.id}
-                  onToggle={() => setOpenId(openId === claim.id ? null : claim.id)}
-                />
-              ))}
-            </div>
+            <Paginated items={visible} resetKey={`${search}|${filter}|${agentFilter}`} label="klaim">
+              {(pageItems) => (
+                <div className="space-y-3">
+                  {pageItems.map((claim, i) => (
+                    <ClaimCard
+                      key={claim.id}
+                      className={stripeClass(i)}
+                      claim={claim}
+                      today={today}
+                      agentName={nameOf(claim.memberId, claim.memberName)}
+                      open={openId === claim.id}
+                      onToggle={() => setOpenId(openId === claim.id ? null : claim.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </Paginated>
           )}
         </>
       )}

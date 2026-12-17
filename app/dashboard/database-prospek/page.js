@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/app/providers";
 import * as store from "@/lib/store";
+import Paginated, { stripeClass } from "@/components/Paginated";
 
 const emptyForm = { name: "", profession: "", category: "" };
 
@@ -216,20 +217,24 @@ export default function DatabaseProspekPage() {
               Belum ada data untuk kategori ini.
             </div>
           ) : (
-            <div className="space-y-3">
-              {(grouped[cat] || []).map((c) => (
-                <div key={c.id} className="flex items-start justify-between gap-4 bg-card border border-ink/10 rounded-lg px-5 py-4 shadow-stamp">
-                  <div className="min-w-0">
-                    <p className="font-display text-lg text-ink">{c.name}</p>
-                    <p className="text-sm text-ink/60">{c.profession}</p>
-                    <p className="text-xs text-ink/40 mt-1">Tercatat: {(c.createdAt || "").slice(0, 10)}</p>
-                  </div>
-                  <button onClick={() => handleEdit(c)} className="text-xs font-semibold text-ink/60 hover:text-brass shrink-0 pt-1">
-                    Ubah
-                  </button>
+            <Paginated items={grouped[cat]} resetKey={search} label="prospek">
+              {(pageItems) => (
+                <div className="space-y-3">
+                  {pageItems.map((c, i) => (
+                    <div key={c.id} className={`flex items-start justify-between gap-4 border border-ink/10 rounded-lg px-5 py-4 shadow-stamp ${stripeClass(i)}`}>
+                      <div className="min-w-0">
+                        <p className="font-display text-lg text-ink">{c.name}</p>
+                        <p className="text-sm text-ink/60">{c.profession}</p>
+                        <p className="text-xs text-ink/40 mt-1">Tercatat: {(c.createdAt || "").slice(0, 10)}</p>
+                      </div>
+                      <button onClick={() => handleEdit(c)} className="text-xs font-semibold text-ink/60 hover:text-brass shrink-0 pt-1">
+                        Ubah
+                      </button>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              )}
+            </Paginated>
           )}
         </div>
       ))}

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import * as store from "@/lib/store";
+import Paginated, { stripeClass } from "@/components/Paginated";
 
 export default function AdminDatabaseProspekPage() {
   const [contacts, setContacts] = useState([]);
@@ -97,30 +98,34 @@ export default function AdminDatabaseProspekPage() {
                 Belum ada data untuk kategori ini.
               </div>
             ) : (
-              <div className="overflow-x-auto bg-card border border-ink/10 rounded-lg shadow-stamp">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left border-b border-ink/10 text-ink/50 text-xs uppercase tracking-wide select-none">
-                      <th className="px-4 py-3">Nama</th>
-                      <th className="px-4 py-3">Profesi</th>
-                      <th className="px-4 py-3">Member</th>
-                      <th className="px-4 py-3">Tanggal Tercatat</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(grouped[cat] || []).map((c) => (
-                      <tr key={c.id} className="border-b border-ink/5 last:border-0">
-                        <td className="px-4 py-3 font-semibold text-charcoal">{c.name}</td>
-                        <td className="px-4 py-3 text-charcoal/70">{c.profession || "—"}</td>
-                        <td className="px-4 py-3 text-ink/60 text-xs">{memberName(c.memberId)}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-ink/45 whitespace-nowrap">
-                          {(c.createdAt || "").slice(0, 10)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Paginated items={grouped[cat]} resetKey={search} label="prospek">
+                {(pageItems) => (
+                  <div className="overflow-x-auto bg-card border border-ink/10 rounded-lg shadow-stamp">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="text-left border-b border-ink/10 text-ink/50 text-xs uppercase tracking-wide select-none">
+                          <th className="px-4 py-3">Nama</th>
+                          <th className="px-4 py-3">Profesi</th>
+                          <th className="px-4 py-3">Member</th>
+                          <th className="px-4 py-3">Tanggal Tercatat</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pageItems.map((c, i) => (
+                          <tr key={c.id} className={`border-b border-ink/5 last:border-0 ${stripeClass(i)}`}>
+                            <td className="px-4 py-3 font-semibold text-charcoal">{c.name}</td>
+                            <td className="px-4 py-3 text-charcoal/70">{c.profession || "—"}</td>
+                            <td className="px-4 py-3 text-ink/60 text-xs">{memberName(c.memberId)}</td>
+                            <td className="px-4 py-3 font-mono text-xs text-ink/45 whitespace-nowrap">
+                              {(c.createdAt || "").slice(0, 10)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Paginated>
             )}
           </div>
         ))

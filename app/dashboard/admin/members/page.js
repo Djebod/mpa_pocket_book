@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/app/providers";
 import * as store from "@/lib/store";
+import Paginated, { stripeClass } from "@/components/Paginated";
 import { isSuperAdminEmail } from "@/lib/admins";
 import { exportMembersToExcel } from "@/lib/exportExcel";
 import { isMemberActive, memberOptionLabel } from "@/lib/memberStatus";
@@ -308,103 +309,111 @@ export default function AdminMembersPage() {
           {rowError}
         </p>
       )}
-      <div className="overflow-x-auto bg-card border border-ink/10 rounded-lg shadow-stamp">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left border-b border-ink/10 text-ink/50 text-xs uppercase tracking-wide select-none">
-              <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("name")}>
-                Nama{sortIndicator("name")}
-              </th>
-              <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("email")}>
-                Email{sortIndicator("email")}
-              </th>
-              <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("phone")}>
-                No. HP{sortIndicator("phone")}
-              </th>
-              <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("role")}>
-                Role{sortIndicator("role")}
-              </th>
-              <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("directLeader")}>
-                Direct Leader{sortIndicator("directLeader")}
-              </th>
-              <th className="px-4 py-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {visibleMembers.map((m) => {
-              const role = store.getEffectiveRole(m);
-              const active = isMemberActive(m);
-              const canToggle = session && store.canChangeMemberStatus(session.email, m);
-              const canDelete = session && store.canDeleteMember(session.email, m);
-              const isSuper = isSuperAdminEmail(m.email);
-              return (
-                <tr key={m.id} className="border-b border-ink/5 last:border-0">
-                  <td className="px-4 py-3 font-medium text-charcoal">
-                    {m.name}
-                    {isSuper && (
-                      <span className="ml-2 text-[10px] font-semibold uppercase text-brass align-middle">
-                        Super Admin
-                      </span>
-                    )}
-                    {!active && (
-                      <span className="ml-2 text-[10px] font-semibold uppercase text-rust bg-rust/10 px-2 py-0.5 rounded-full align-middle">
-                        Nonaktif
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-charcoal/70 font-mono text-xs">{m.email}</td>
-                  <td className="px-4 py-3 text-charcoal/70">{m.phone || "—"}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full ${
-                        role === "admin" ? "bg-brass/20 text-brass" : "bg-sage/15 text-sage"
-                      }`}
-                    >
-                      {role === "admin" ? "Admin" : "Member"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-charcoal/70">
-                    {members.find((x) => x.id === m.directLeaderId)?.name || "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <button onClick={() => handleEdit(m)} className="text-xs font-semibold text-ink/60 hover:text-brass mr-3">
-                      Ubah
-                    </button>
-                    {!isSuper && (
-                      <button
-                        onClick={() => handleToggleActive(m)}
-                        disabled={!canToggle || busyId !== null}
-                        title={!canToggle ? "Hanya Super Admin yang bisa mengubah status akun Admin." : undefined}
-                        className={`text-xs font-semibold disabled:text-ink/25 disabled:cursor-not-allowed ${
-                          active ? "text-rust/70 hover:text-rust" : "text-sage hover:text-ink"
-                        }`}
-                      >
-                        {busyId === m.id ? "Menyimpan…" : active ? "Nonaktifkan" : "Aktifkan lagi"}
-                      </button>
-                    )}
-                    {canDelete && (
-                      <button
-                        onClick={() => handleDelete(m)}
-                        disabled={busyId !== null}
-                        className="ml-3 text-xs font-semibold text-rust/70 hover:text-rust disabled:text-ink/25"
-                      >
-                        Hapus permanen
-                      </button>
-                    )}
-                  </td>
+      <Paginated
+        items={visibleMembers}
+        resetKey={`${search}|${statusFilter}|${sortKey}|${sortDir}`}
+        label="member"
+      >
+        {(pageItems) => (
+          <div className="overflow-x-auto bg-card border border-ink/10 rounded-lg shadow-stamp">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left border-b border-ink/10 text-ink/50 text-xs uppercase tracking-wide select-none">
+                  <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("name")}>
+                    Nama{sortIndicator("name")}
+                  </th>
+                  <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("email")}>
+                    Email{sortIndicator("email")}
+                  </th>
+                  <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("phone")}>
+                    No. HP{sortIndicator("phone")}
+                  </th>
+                  <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("role")}>
+                    Role{sortIndicator("role")}
+                  </th>
+                  <th className="px-4 py-3 cursor-pointer hover:text-ink" onClick={() => handleSort("directLeader")}>
+                    Direct Leader{sortIndicator("directLeader")}
+                  </th>
+                  <th className="px-4 py-3"></th>
                 </tr>
-              );
-            })}
-            {visibleMembers.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-ink/50">
-                  Tidak ada member yang cocok.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {pageItems.map((m, i) => {
+                  const role = store.getEffectiveRole(m);
+                  const active = isMemberActive(m);
+                  const canToggle = session && store.canChangeMemberStatus(session.email, m);
+                  const canDelete = session && store.canDeleteMember(session.email, m);
+                  const isSuper = isSuperAdminEmail(m.email);
+                  return (
+                    <tr key={m.id} className={`border-b border-ink/5 last:border-0 ${stripeClass(i)}`}>
+                      <td className="px-4 py-3 font-medium text-charcoal">
+                        {m.name}
+                        {isSuper && (
+                          <span className="ml-2 text-[10px] font-semibold uppercase text-brass align-middle">
+                            Super Admin
+                          </span>
+                        )}
+                        {!active && (
+                          <span className="ml-2 text-[10px] font-semibold uppercase text-rust bg-rust/10 px-2 py-0.5 rounded-full align-middle">
+                            Nonaktif
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-charcoal/70 font-mono text-xs">{m.email}</td>
+                      <td className="px-4 py-3 text-charcoal/70">{m.phone || "—"}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full ${
+                            role === "admin" ? "bg-brass/20 text-brass" : "bg-sage/15 text-sage"
+                          }`}
+                        >
+                          {role === "admin" ? "Admin" : "Member"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-charcoal/70">
+                        {members.find((x) => x.id === m.directLeaderId)?.name || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button onClick={() => handleEdit(m)} className="text-xs font-semibold text-ink/60 hover:text-brass mr-3">
+                          Ubah
+                        </button>
+                        {!isSuper && (
+                          <button
+                            onClick={() => handleToggleActive(m)}
+                            disabled={!canToggle || busyId !== null}
+                            title={!canToggle ? "Hanya Super Admin yang bisa mengubah status akun Admin." : undefined}
+                            className={`text-xs font-semibold disabled:text-ink/25 disabled:cursor-not-allowed ${
+                              active ? "text-rust/70 hover:text-rust" : "text-sage hover:text-ink"
+                            }`}
+                          >
+                            {busyId === m.id ? "Menyimpan…" : active ? "Nonaktifkan" : "Aktifkan lagi"}
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDelete(m)}
+                            disabled={busyId !== null}
+                            className="ml-3 text-xs font-semibold text-rust/70 hover:text-rust disabled:text-ink/25"
+                          >
+                            Hapus permanen
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {visibleMembers.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-8 text-center text-ink/50">
+                      Tidak ada member yang cocok.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Paginated>
     </div>
   );
 }
