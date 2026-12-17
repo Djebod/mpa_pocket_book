@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
-export const PAGE_SIZE = 15;
+const DEFAULT_PAGE_SIZE = 15;
 
 /** Warna selang-seling: baris genap diberi latar hijau muda. */
 export function stripeClass(index) {
@@ -32,24 +33,49 @@ const IDLE_CLASS = "bg-card text-ink/70 border-ink/20 hover:border-brass";
  * halaman aktif: (pageItems) => JSX.
  *  - `resetKey`: kalau berubah (pencarian, filter, urutan), kembali ke halaman 1.
  *  - `focusId` : kalau berubah, pindah ke halaman yang memuat item ber-id itu.
+ *  - `pageSize`: jumlah data per halaman (bawaan 15).
+ *  - `printAll`: saat dicetak / disimpan ke PDF, tampilkan semua data,
+ *    bukan hanya halaman yang sedang dibuka.
  */
-export default function Paginated({ items, resetKey = "", focusId = null, label = "data", children }) {
+export default function Paginated({
+  items,
+  resetKey = "",
+  focusId = null,
+  label = "data",
+  pageSize = DEFAULT_PAGE_SIZE,
+  printAll = false,
+  children,
+}) {
   const [page, setPage] = useState(1);
+  const [printing, setPrinting] = useState(false);
   const topRef = useRef(null);
 
-  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   // Data bisa berkurang (mis. dihapus) selagi berada di halaman terakhir.
   const current = Math.min(page, totalPages);
-  const start = (current - 1) * PAGE_SIZE;
-  const pageItems = items.slice(start, start + PAGE_SIZE);
+  const start = (current - 1) * pageSize;
+  const pageItems = items.slice(start, start + pageSize);
 
   useEffect(() => setPage(1), [resetKey]);
 
   useEffect(() => {
     const index = focusId ? items.findIndex((item) => item.id === focusId) : -1;
-    if (index >= 0) setPage(Math.floor(index / PAGE_SIZE) + 1);
+    if (index >= 0) setPage(Math.floor(index / pageSize) + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusId]);
+
+  useEffect(() => {
+    if (!printAll) return undefined;
+    // flushSync: semua baris harus sudah tampil sebelum browser mulai mencetak.
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [printAll]);
 
   function goTo(next) {
     setPage(next);
@@ -58,9 +84,9 @@ export default function Paginated({ items, resetKey = "", focusId = null, label 
 
   return (
     <div ref={topRef} className="scroll-mt-24">
-      {children(pageItems)}
+      {children(printing ? items : pageItems)}
       {totalPages > 1 && (
-        <nav aria-label={`Halaman ${label}`} className="flex flex-wrap items-center justify-between gap-3 mt-4">
+        <nav aria-label={`Halaman ${label}`} className="no-print flex flex-wrap items-center justify-between gap-3 mt-4">
           <p className="text-xs text-ink/55">
             Menampilkan {start + 1}–{start + pageItems.length} dari {items.length} {label}
           </p>
