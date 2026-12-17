@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import * as store from "@/lib/store";
+import { isMemberActive, memberOptionLabel } from "@/lib/memberStatus";
 import { useAuth } from "@/app/providers";
 import ClaimCard from "@/components/ClaimCard";
 import ClaimPrintReport from "@/components/ClaimPrintReport";
@@ -101,8 +102,12 @@ export default function AdminTracingKlaimPage() {
   }, [saving]);
 
   const memberOptions = useMemo(
-    () => [...members].sort((a, b) => (a.name || "").localeCompare(b.name || "", "id", { sensitivity: "base" })),
-    [members]
+    () =>
+      members
+        // Member nonaktif hanya muncul kalau memang agen dari klaim yang sedang diubah.
+        .filter((m) => isMemberActive(m) || m.id === form.memberId)
+        .sort((a, b) => (a.name || "").localeCompare(b.name || "", "id", { sensitivity: "base" })),
+    [members, form.memberId]
   );
 
   // Saran isian Produk dari klaim-klaim sebelumnya (MUHC, MPA, ...).
@@ -366,7 +371,7 @@ export default function AdminTracingKlaimPage() {
               <option value="">Pilih member…</option>
               {memberOptions.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.name}
+                  {memberOptionLabel(m)}
                 </option>
               ))}
             </select>

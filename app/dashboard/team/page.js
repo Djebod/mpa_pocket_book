@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/app/providers";
 import * as store from "@/lib/store";
+import { memberOptionLabel } from "@/lib/memberStatus";
 
 export default function TeamPage() {
   const { session } = useAuth();
@@ -45,7 +46,7 @@ export default function TeamPage() {
                 className="flex items-center justify-between gap-4 bg-card border border-ink/10 rounded-lg px-5 py-4 shadow-stamp hover:border-brass transition-colors"
               >
                 <div>
-                  <p className="font-display text-lg text-ink">{m.name}</p>
+                  <p className="font-display text-lg text-ink">{memberOptionLabel(m)}</p>
                   <p className="text-xs text-ink/50 font-mono">{m.email}</p>
                   {leaderNameOf(m) && leaderNameOf(m) !== session?.name && (
                     <p className="text-[11px] text-ink/40 mt-0.5">Direct Leader: {leaderNameOf(m)}</p>

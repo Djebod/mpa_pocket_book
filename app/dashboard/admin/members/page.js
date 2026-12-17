@@ -5,6 +5,13 @@ import { useAuth } from "@/app/providers";
 import * as store from "@/lib/store";
 import { isSuperAdminEmail } from "@/lib/admins";
 import { exportMembersToExcel } from "@/lib/exportExcel";
+import { isMemberActive, memberOptionLabel } from "@/lib/memberStatus";
+
+const STATUS_FILTERS = [
+  { key: "aktif", label: "Aktif" },
+  { key: "nonaktif", label: "Nonaktif" },
+  { key: "semua", label: "Semua" },
+];
 
 const emptyForm = { name: "", email: "", phone: "", role: "member", directLeaderId: "" };
 
@@ -18,6 +25,9 @@ export default function AdminMembersPage() {
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState("name");
   const [sortDir, setSortDir] = useState("asc");
+  const [statusFilter, setStatusFilter] = useState("aktif");
+  const [busyId, setBusyId] = useState(null);
+  const [rowError, setRowError] = useState("");
 
   function refresh() {
     if (!session) return;
@@ -45,6 +55,9 @@ export default function AdminMembersPage() {
     const q = search.trim().toLowerCase();
 
     let list = members;
+    if (statusFilter !== "semua") {
+      list = list.filter((m) => isMemberActive(m) === (statusFilter === "aktif"));
+    }
     if (q) {
       list = list.filter((m) =>
         `${m.name} ${m.email} ${m.phone || ""}`.toLowerCase().includes(q)
@@ -71,7 +84,7 @@ export default function AdminMembersPage() {
       const cmp = getValue(a).toLowerCase().localeCompare(getValue(b).toLowerCase());
       return sortDir === "asc" ? cmp : -cmp;
     });
-  }, [members, search, sortKey, sortDir]);
+  }, [members, search, sortKey, sortDir, statusFilter]);
 
   function resetForm() {
     setForm(emptyForm);
@@ -90,7 +103,11 @@ export default function AdminMembersPage() {
       .getMembers()
       .find((m) => m.email.toLowerCase() === form.email.trim().toLowerCase() && m.id !== editingId);
     if (duplicate) {
-      setError("Email sudah terdaftar untuk member lain.");
+      setError(
+        isMemberActive(duplicate)
+          ? "Email sudah terdaftar untuk member lain."
+          : `Email sudah terdaftar atas nama ${duplicate.name} (nonaktif). Buka filter Nonaktif lalu klik "Aktifkan lagi".`
+      );
       return;
     }
 
@@ -123,12 +140,32 @@ export default function AdminMembersPage() {
     setError("");
   }
 
-  async function handleDelete(member) {
-    if (!store.canDeleteMember(session.email, member)) return;
-    if (!confirm(`Hapus member "${member.name}"? Riwayat aktivitasnya akan tetap tersimpan.`)) return;
-    await store.deleteMember(member.id, session.email);
+  async function runRowAction(member, action) {
+    setRowError("");
+    setBusyId(member.id);
+    try {
+      await action();
+      if (editingId === member.id) resetForm();
+    } catch (err) {
+      setRowError(`${member.name}: ${err.message || "Gagal menyimpan."}`);
+    }
     refresh();
-    if (editingId === member.id) resetForm();
+    setBusyId(null);
+  }
+
+  function handleToggleActive(member) {
+    const activate = !isMemberActive(member);
+    if (
+      !activate &&
+      !confirm(`Nonaktifkan "${member.name}"? Member ini tidak bisa masuk lagi, tetapi semua datanya tetap tersimpan.`)
+    )
+      return;
+    runRowAction(member, () => store.setMemberActive(member.id, activate, session));
+  }
+
+  function handleDelete(member) {
+    if (!confirm(`Hapus permanen "${member.name}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+    runRowAction(member, () => store.deleteMember(member.id, session.email));
   }
 
   return (
@@ -143,7 +180,7 @@ export default function AdminMembersPage() {
         </button>
       </div>
       <p className="text-sm text-ink/60 mb-8">
-        Tambah, ubah, atau hapus akun member — termasuk mengubah level member menjadi Admin.
+        Tambah, ubah, atau nonaktifkan akun member — termasuk mengubah level member menjadi Admin.
       </p>
 
       <form onSubmit={handleSubmit} className="bg-card border border-ink/10 rounded-lg shadow-stamp px-6 py-6 mb-10 perforated">
@@ -199,10 +236,10 @@ export default function AdminMembersPage() {
             >
               <option value="">— Tidak ada —</option>
               {members
-                .filter((m) => m.id !== editingId)
+                .filter((m) => m.id !== editingId && (isMemberActive(m) || m.id === form.directLeaderId))
                 .map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name}
+                    {memberOptionLabel(m)}
                   </option>
                 ))}
             </select>
@@ -243,6 +280,34 @@ export default function AdminMembersPage() {
           className="w-full sm:w-72 rounded-md border border-ink/20 bg-paper px-3.5 py-2 text-sm focus:border-brass focus:outline-none"
         />
       </div>
+      <div className="flex flex-wrap gap-2 mb-3">
+        {STATUS_FILTERS.map((f) => {
+          const count =
+            f.key === "semua"
+              ? members.length
+              : members.filter((m) => isMemberActive(m) === (f.key === "aktif")).length;
+          return (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => setStatusFilter(f.key)}
+              aria-pressed={statusFilter === f.key}
+              className={`text-xs font-semibold px-3.5 py-2 rounded-full border transition-colors ${
+                statusFilter === f.key
+                  ? "bg-ink text-paper border-ink"
+                  : "bg-card text-ink/60 border-ink/20 hover:border-brass"
+              }`}
+            >
+              {f.label} ({count})
+            </button>
+          );
+        })}
+      </div>
+      {rowError && (
+        <p role="alert" className="text-sm text-rust mb-3">
+          {rowError}
+        </p>
+      )}
       <div className="overflow-x-auto bg-card border border-ink/10 rounded-lg shadow-stamp">
         <table className="w-full text-sm">
           <thead>
@@ -268,6 +333,8 @@ export default function AdminMembersPage() {
           <tbody>
             {visibleMembers.map((m) => {
               const role = store.getEffectiveRole(m);
+              const active = isMemberActive(m);
+              const canToggle = session && store.canChangeMemberStatus(session.email, m);
               const canDelete = session && store.canDeleteMember(session.email, m);
               const isSuper = isSuperAdminEmail(m.email);
               return (
@@ -277,6 +344,11 @@ export default function AdminMembersPage() {
                     {isSuper && (
                       <span className="ml-2 text-[10px] font-semibold uppercase text-brass align-middle">
                         Super Admin
+                      </span>
+                    )}
+                    {!active && (
+                      <span className="ml-2 text-[10px] font-semibold uppercase text-rust bg-rust/10 px-2 py-0.5 rounded-full align-middle">
+                        Nonaktif
                       </span>
                     )}
                   </td>
@@ -298,20 +370,38 @@ export default function AdminMembersPage() {
                     <button onClick={() => handleEdit(m)} className="text-xs font-semibold text-ink/60 hover:text-brass mr-3">
                       Ubah
                     </button>
-                    <button
-                      onClick={() => handleDelete(m)}
-                      disabled={!canDelete}
-                      title={!canDelete ? "Hanya Super Admin yang bisa menghapus akun Admin." : undefined}
-                      className={`text-xs font-semibold ${
-                        canDelete ? "text-rust/70 hover:text-rust" : "text-ink/25 cursor-not-allowed"
-                      }`}
-                    >
-                      Hapus
-                    </button>
+                    {!isSuper && (
+                      <button
+                        onClick={() => handleToggleActive(m)}
+                        disabled={!canToggle || busyId !== null}
+                        title={!canToggle ? "Hanya Super Admin yang bisa mengubah status akun Admin." : undefined}
+                        className={`text-xs font-semibold disabled:text-ink/25 disabled:cursor-not-allowed ${
+                          active ? "text-rust/70 hover:text-rust" : "text-sage hover:text-ink"
+                        }`}
+                      >
+                        {busyId === m.id ? "Menyimpan…" : active ? "Nonaktifkan" : "Aktifkan lagi"}
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        onClick={() => handleDelete(m)}
+                        disabled={busyId !== null}
+                        className="ml-3 text-xs font-semibold text-rust/70 hover:text-rust disabled:text-ink/25"
+                      >
+                        Hapus permanen
+                      </button>
+                    )}
                   </td>
                 </tr>
               );
             })}
+            {visibleMembers.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-4 py-8 text-center text-ink/50">
+                  Tidak ada member yang cocok.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

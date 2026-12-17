@@ -224,12 +224,15 @@ laporan aktivitas — lengkap dengan export ke Excel.
   semua).
 - **Dashboard Member**: lihat jumlah aktivitas per jenis + riwayat.
 - **Dashboard Admin**:
-  - Kelola Member — tambah/ubah/hapus, termasuk **mengubah level member
-    menjadi Admin**.
+  - Kelola Member — tambah/ubah/nonaktifkan, termasuk **mengubah level
+    member menjadi Admin**. Member nonaktif tidak bisa masuk, tetapi semua
+    datanya tetap tersimpan dan bisa diaktifkan lagi. **Hapus permanen**
+    hanya untuk Super Admin, dan hanya member nonaktif yang belum punya
+    aktivitas, prospek, klaim, atau bawahan.
   - Ringkasan Aktivitas — data lengkap seluruh member, filter, total per
     member, **detail aktivitas per member**, dan **download Excel**.
 - **Super Admin** (`syam.rakhmany@gmail.com`) adalah satu-satunya akun yang
-  bisa menghapus akun ber-role Admin lain, dan satu-satunya yang datanya
+  bisa menonaktifkan akun ber-role Admin lain, dan satu-satunya yang datanya
   tidak bisa dilihat/dihapus oleh Admin lain.
 
 ## Status Penyimpanan Data

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/app/providers";
 import * as store from "@/lib/store";
+import { memberOptionLabel } from "@/lib/memberStatus";
 import { buildPipelineReport } from "@/lib/pipelineReport";
 
 const FLAG_STYLE = {
@@ -125,7 +126,7 @@ export default function LaporanAnalitikPage() {
               <option value="">Seluruh Tim</option>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.name}
+                  {memberOptionLabel(m)}
                 </option>
               ))}
             </select>

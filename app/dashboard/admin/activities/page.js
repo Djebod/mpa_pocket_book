@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import * as store from "@/lib/store";
+import { memberOptionLabel } from "@/lib/memberStatus";
 import { useAuth } from "@/app/providers";
 import Stamp from "@/components/Stamp";
 import ValidationBadge from "@/components/ValidationBadge";
@@ -182,7 +183,7 @@ export default function AdminActivitiesPage() {
             <option value="all">Semua Member</option>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name}
+                {memberOptionLabel(m)}
               </option>
             ))}
           </select>
